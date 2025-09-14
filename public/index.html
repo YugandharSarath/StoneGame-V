@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stone Game V</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .stone-game-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-section label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        #stone-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        #stone-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #stone-input.error {
+            border-color: #f56565;
+            box-shadow: 0 0 0 3px rgba(245, 101, 101, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .calculate-btn, .reset-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .reset-btn {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .reset-btn:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(245, 101, 101, 0.1);
+            border: 1px solid #f56565;
+            border-radius: 10px;
+            color: #c53030;
+            font-weight: 500;
+        }
+
+        .result-section {
+            margin-bottom: 2rem;
+        }
+
+        .result-section h2 {
+            margin-bottom: 1rem;
+            color: #4a5568;
+            font-size: 1.5rem;
+        }
+
+        .result-display {
+            padding: 1.5rem;
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            border-radius: 15px;
+            font-size: 2rem;
+            text-align: center;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .simulation-section {
+            margin-bottom: 2rem;
+        }
+
+        .simulation-section h3 {
+            margin-bottom: 1.5rem;
+            color: #4a5568;
+            font-size: 1.3rem;
+        }
+
+        .game-steps {
+            space-y: 1.5rem;
+        }
+
+        .step {
+            background: #fff;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .round {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .current-stones {
+            font-family: monospace;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .step-content {
+            space-y: 1rem;
+        }
+
+        .division {
+            margin-bottom: 1rem;
+        }
+
+        .division-parts {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .part {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .part.kept {
+            background: linear-gradient(45deg, rgba(72, 187, 120, 0.1), rgba(56, 161, 105, 0.1));
+            border: 2px solid #48bb78;
+        }
+
+        .part.thrown {
+            background: linear-gradient(45deg, rgba(245, 101, 101, 0.1), rgba(229, 62, 62, 0.1));
+            border: 2px solid #f56565;
+            opacity: 0.7;
+        }
+
+        .part-header {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .part-values {
+            font-family: monospace;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .part-sum {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .part.kept .part-sum {
+            color: #38a169;
+        }
+
+        .part.thrown .part-sum {
+            color: #e53e3e;
+        }
+
+        .vs {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 50%;
+            min-width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-result {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .action {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+        }
+
+        .score-update {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #38a169;
+            margin-bottom: 0.5rem;
+        }
+
+        .total-score {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .final-result {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: linear-gradient(45deg, #f7fafc, #edf2f7);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .final-result h4 {
+            font-size: 1.5rem;
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .rules-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .rules-section h3 {
+            margin-bottom: 1rem;
+            color: #4a5568;
+            font-size: 1.3rem;
+        }
+
+        .rules-section ol {
+            padding-left: 1.5rem;
+        }
+
+        .rules-section li {
+            margin-bottom: 0.5rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stone-game-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .calculate-btn, .reset-btn {
+                flex: none;
+                width: 100%;
+            }
+            
+            .step-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .division-parts {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .part {
+                min-width: auto;
+            }
+            
+            .vs {
+                align-self: center;
+            }
+            
+            .result-display {
+                font-size: 1.5rem;
+            }
+            
+            .final-score {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stone-game-container {
+                margin: 0.5rem;
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .step {
+                padding: 1rem;
+            }
+            
+            .round {
+                font-size: 1rem;
+            }
+            
+            .current-stones {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        /**
+         * Stone Game V - Interval Dynamic Programming Solution
+         * Time Complexity: O(n^3)
+         * Space Complexity: O(n^2)
+         */
+        function stoneGameV(stoneValue) {
+            const n = stoneValue.length;
+            if (n <= 1) return 0;
+            
+            // Precompute prefix sums for quick range sum calculation
+            const prefixSum = new Array(n + 1).fill(0);
+            for (let i = 0; i < n; i++) {
+                prefixSum[i + 1] = prefixSum[i] + stoneValue[i];
+            }
+            
+            // dp[i][j] = maximum score Alice can get from stones[i...j]
+            const dp = Array(n).fill(null).map(() => Array(n).fill(-1));
+            
+            function getRangeSum(left, right) {
+                return prefixSum[right + 1] - prefixSum[left];
+            }
+            
+            function solve(left, right) {
+                if (left >= right) return 0;
+                if (dp[left][right] !== -1) return dp[left][right];
+                
+                let maxScore = 0;
+                
+                // Try all possible divisions
+                for (let k = left; k < right; k++) {
+                    const leftSum = getRangeSum(left, k);
+                    const rightSum = getRangeSum(k + 1, right);
+                    
+                    let currentScore = 0;
+                    
+                    if (leftSum < rightSum) {
+                        // Bob throws away right part, Alice keeps left part
+                        currentScore = leftSum + solve(left, k);
+                    } else if (leftSum > rightSum) {
+                        // Bob throws away left part, Alice keeps right part
+                        currentScore = rightSum + solve(k + 1, right);
+                    } else {
+                        // Equal sums, Alice can choose which part to keep
+                        currentScore = leftSum + Math.max(solve(left, k), solve(k + 1, right));
+                    }
+                    
+                    maxScore = Math.max(maxScore, currentScore);
+                }
+                
+                dp[left][right] = maxScore;
+                return maxScore;
+            }
+            
+            return solve(0, n - 1);
+        }
+
+        function StoneGameV() {
+            const [input, setInput] = useState('[6,2,3,4,5,5]');
+            const [result, setResult] = useState('');
+            const [gameSteps, setGameSteps] = useState([]);
+            const [error, setError] = useState('');
+
+            const parseInput = (str) => {
+                try {
+                    const cleaned = str.trim();
+                    if (!cleaned.startsWith('[') || !cleaned.endsWith(']')) {
+                        throw new Error('Input must be in array format [1,2,3,...]');
+                    }
+                    const parsed = JSON.parse(cleaned);
+                    if (!Array.isArray(parsed) || parsed.length === 0) {
+                        throw new Error('Input must be a non-empty array');
+                    }
+                    if (parsed.some(val => !Number.isInteger(val) || val < 1 || val > 1000000)) {
+                        throw new Error('All values must be integers between 1 and 1,000,000');
+                    }
+                    return parsed;
+                } catch (e) {
+                    throw new Error(`Invalid input: ${e.message}`);
+                }
+            };
+
+            const simulateGame = (stones) => {
+                const steps = [];
+                let currentStones = [...stones];
+                let aliceScore = 0;
+                let round = 1;
+                
+                // Helper function to calculate prefix sums
+                const getPrefixSum = (arr) => {
+                    const prefix = [0];
+                    for (let i = 0; i < arr.length; i++) {
+                        prefix.push(prefix[i] + arr[i]);
+                    }
+                    return prefix;
+                };
+                
+                // Helper function to get range sum
+                const getRangeSum = (prefix, left, right) => {
+                    return prefix[right + 1] - prefix[left];
+                };
+                
+                // Helper function to find optimal division
+                const findOptimalDivision = (arr) => {
+                    if (arr.length <= 1) return null;
+                    
+                    const n = arr.length;
+                    const prefix = getPrefixSum(arr);
+                    const dp = Array(n).fill(null).map(() => Array(n).fill(-1));
+                    
+                    function solve(left, right) {
+                        if (left >= right) return { score: 0, division: null };
+                        if (dp[left][right] !== -1) return dp[left][right];
+                        
+                        let maxScore = 0;
+                        let bestDivision = null;
+                        
+                        for (let k = left; k < right; k++) {
+                            const leftSum = getRangeSum(prefix, left, k);
+                            const rightSum = getRangeSum(prefix, k + 1, right);
+                            
+                            let currentScore = 0;
+                            let keepLeft = false;
+                            
+                            if (leftSum < rightSum) {
+                                currentScore = leftSum + solve(left, k).score;
+                                keepLeft = true;
+                            } else if (leftSum > rightSum) {
+                                currentScore = rightSum + solve(k + 1, right).score;
+                                keepLeft = false;
+                            } else {
+                                const leftOption = leftSum + solve(left, k).score;
+                                const rightOption = leftSum + solve(k + 1, right).score;
+                                if (leftOption >= rightOption) {
+                                    currentScore = leftOption;
+                                    keepLeft = true;
+                                } else {
+                                    currentScore = rightOption;
+                                    keepLeft = false;
+                                }
+                            }
+                            
+                            if (currentScore > maxScore) {
+                                maxScore = currentScore;
+                                bestDivision = {
+                                    divisionIndex: k,
+                                    leftSum,
+                                    rightSum,
+                                    keepLeft,
+                                    scoreGained: keepLeft ? leftSum : rightSum
+                                };
+                            }
+                        }
+                        
+                        dp[left][right] = { score: maxScore, division: bestDivision };
+                        return dp[left][right];
+                    }
+                    
+                    return solve(0, n - 1).division;
+                };
+                
+                while (currentStones.length > 1) {
+                    const division = findOptimalDivision(currentStones);
+                    if (!division) break;
+                    
+                    const { divisionIndex, leftSum, rightSum, keepLeft, scoreGained } = division;
+                    
+                    const leftPart = currentStones.slice(0, divisionIndex + 1);
+                    const rightPart = currentStones.slice(divisionIndex + 1);
+                    
+                    steps.push({
+                        round,
+                        stones: [...currentStones],
+                        leftPart,
+                        rightPart,
+                        leftSum,
+                        rightSum,
+                        thrownAway: keepLeft ? 'right' : 'left',
+                        kept: keepLeft ? 'left' : 'right',
+                        scoreGained,
+                        aliceScore: aliceScore + scoreGained
+                    });
+                    
+                    aliceScore += scoreGained;
+                    currentStones = keepLeft ? leftPart : rightPart;
+                    round++;
+                }
+                
+                return { steps, finalScore: aliceScore };
+            };
+
+            const handleCalculate = () => {
+                try {
+                    setError('');
+                    const stones = parseInput(input);
+                    
+                    if (stones.length > 500) {
+                        setError('Array size must not exceed 500 elements');
+                        return;
+                    }
+                    
+                    const maxScore = stoneGameV(stones);
+                    setResult(maxScore);
+                    
+                    const simulation = simulateGame(stones);
+                    setGameSteps(simulation.steps);
+                } catch (err) {
+                    setError(err.message);
+                    setResult('');
+                    setGameSteps([]);
+                }
+            };
+
+            const handleReset = () => {
+                setInput('[6,2,3,4,5,5]');
+                setResult('');
+                setGameSteps([]);
+                setError('');
+            };
+
+            return React.createElement('div', { className: 'stone-game-container' },
+                React.createElement('div', { className: 'header' },
+                    React.createElement('h1', null, 'Stone Game V'),
+                    React.createElement('p', null, 'Alice divides stones, Bob throws away the larger sum. What\'s Alice\'s maximum score?')
+                ),
+
+                React.createElement('div', { className: 'input-section' },
+                    React.createElement('label', { htmlFor: 'stone-input' }, 'Stone Values (JSON Array):'),
+                    React.createElement('input', {
+                        id: 'stone-input',
+                        'data-testid': 'stone-input',
+                        type: 'text',
+                        value: input,
+                        onChange: (e) => setInput(e.target.value),
+                        placeholder: '[6,2,3,4,5,5]',
+                        className: error ? 'error' : ''
+                    }),
+                    
+                    React.createElement('div', { className: 'button-group' },
+                        React.createElement('button', {
+                            'data-testid': 'calculate-button',
+                            onClick: handleCalculate,
+                            className: 'calculate-btn'
+                        }, 'Calculate Max Score'),
+                        React.createElement('button', {
+                            'data-testid': 'reset-button',
+                            onClick: handleReset,
+                            className: 'reset-btn'
+                        }, 'Reset')
+                    ),
+
+                    error && React.createElement('div', {
+                        'data-testid': 'error-message',
+                        className: 'error-message'
+                    }, error)
+                ),
+
+                result !== '' && React.createElement('div', { className: 'result-section' },
+                    React.createElement('h2', null, 'Maximum Score'),
+                    React.createElement('div', {
+                        'data-testid': 'result-display',
+                        className: 'result-display'
+                    }, React.createElement('strong', null, result))
+                ),
+
+                gameSteps.length > 0 && React.createElement('div', { className: 'simulation-section' },
+                    React.createElement('h3', null, 'Game Simulation (Optimal Play)'),
+                    React.createElement('div', { 'data-testid': 'game-steps', className: 'game-steps' },
+                        gameSteps.map((step, index) =>
+                            React.createElement('div', { key: index, className: 'step' },
+                                React.createElement('div', { className: 'step-header' },
+                                    React.createElement('span', { className: 'round' }, `Round ${step.round}`),
+                                    React.createElement('span', { className: 'current-stones' },
+                                        `Stones: [${step.stones.join(', ')}]`
+                                    )
+                                ),
+                                
+                                React.createElement('div', { className: 'step-content' },
+                                    React.createElement('div', { className: 'division' },
+                                        React.createElement('div', { className: 'division-parts' },
+                                            React.createElement('div', {
+                                                className: `part left ${step.kept === 'left' ? 'kept' : 'thrown'}`
+                                            },
+                                                React.createElement('div', { className: 'part-header' }, 'Left Part'),
+                                                React.createElement('div', { className: 'part-values' }, `[${step.leftPart.join(', ')}]`),
+                                                React.createElement('div', { className: 'part-sum' }, `Sum: ${step.leftSum}`)
+                                            ),
+                                            
+                                            React.createElement('div', { className: 'vs' }, 'VS'),
+                                            
+                                            React.createElement('div', {
+                                                className: `part right ${step.kept === 'right' ? 'kept' : 'thrown'}`
+                                            },
+                                                React.createElement('div', { className: 'part-header' }, 'Right Part'),
+                                                React.createElement('div', { className: 'part-values' }, `[${step.rightPart.join(', ')}]`),
+                                                React.createElement('div', { className: 'part-sum' }, `Sum: ${step.rightSum}`)
+                                            )
+                                        )
+                                    ),
+                                    
+                                    React.createElement('div', { className: 'step-result' },
+                                        React.createElement('div', { className: 'action' },
+                                            `Bob throws away the `,
+                                            React.createElement('strong', null, step.thrownAway),
+                                            ` part (${step.thrownAway === 'left' ? step.leftSum : step.rightSum})`
+                                        ),
+                                        React.createElement('div', { className: 'score-update' },
+                                            `Alice gains `,
+                                            React.createElement('strong', null, `+${step.scoreGained}`),
+                                            ` points`
+                                        ),
+                                        React.createElement('div', { className: 'total-score' },
+                                            `Total Score: `,
+                                            React.createElement('strong', null, step.aliceScore)
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    ),
+                    
+                    React.createElement('div', { className: 'final-result' },
+                        React.createElement('h4', null, 'Game Complete!'),
+                        React.createElement('div', { className: 'final-score' },
+                            `Alice's Final Score: `,
+                            React.createElement('strong', null, gameSteps[gameSteps.length - 1]?.aliceScore || result)
+                        )
+                    )
+                ),
+
+                React.createElement('div', { className: 'rules-section' },
+                    React.createElement('h3', null, 'Game Rules'),
+                    React.createElement('ol', null,
+                        React.createElement('li', null, 'Alice divides the current row into two non-empty parts'),
+                        React.createElement('li', null, 'Bob calculates the sum of each part'),
+                        React.createElement('li', null, 'Bob throws away the part with the larger sum'),
+                        React.createElement('li', null, 'If sums are equal, Alice chooses which part to keep'),
+                        React.createElement('li', null, 'Alice\'s score increases by the sum of the kept part'),
+                        React.createElement('li', null, 'Game continues with the remaining stones'),
+                        React.createElement('li', null, 'Game ends when only one stone remains')
+                    )
+                )
+            );
+        }
+
+        function App() {
+            return React.createElement('div', { className: 'App' },
+                React.createElement(StoneGameV)
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(React.StrictMode, null, React.createElement(App)));
+    </script>
+</body>
+</html>

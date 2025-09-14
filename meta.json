@@ -1,0 +1,75 @@
+{
+    "title": "Stone Game V",
+    "difficulty": "Hard",
+    "duration": "60-90 min",
+    "topics": [
+        "Dynamic Programming",
+        "Interval DP", 
+        "Game Theory",
+        "Prefix Sum",
+        "Recursion",
+        "Memoization",
+        "Optimal Strategy"
+    ],
+    "companies": [
+        "Google",
+        "Facebook",
+        "Amazon",
+        "Microsoft",
+        "Apple",
+        "ByteDance",
+        "Adobe",
+        "Uber",
+        "Netflix",
+        "Airbnb"
+    ],
+    "tags": [
+        "interval-dp",
+        "game-theory",
+        "dynamic-programming",
+        "prefix-sum",
+        "optimal-strategy",
+        "memoization",
+        "range-query",
+        "stones",
+        "hard",
+        "interview",
+        "competitive-programming"
+    ],
+    "leetcodeId": 1563,
+    "premium": false,
+    "category": "Dynamic Programming",
+    "subcategory": "Interval DP",
+    "similarProblems": [
+        "Stone Game",
+        "Stone Game II",
+        "Stone Game III", 
+        "Stone Game IV",
+        "Stone Game VI",
+        "Stone Game VII",
+        "Burst Balloons",
+        "Matrix Chain Multiplication",
+        "Palindrome Partitioning II",
+        "Minimum Cost to Cut a Stick"
+    ],
+    "keyInsights": [
+        "Use interval DP to find optimal divisions",
+        "Alice controls divisions, Bob controls which part to throw",
+        "When sums are equal, Alice chooses optimally",
+        "Precompute prefix sums for efficient range queries",
+        "Consider all possible division points for each interval"
+    ],
+    "commonMistakes": [
+        "Not handling equal sum cases correctly",
+        "Forgetting base case for single stones",
+        "Off-by-one errors in range calculations", 
+        "Not using memoization leading to TLE",
+        "Trying to use greedy approach instead of DP"
+    ],
+    "timeComplexity": "O(n³)",
+    "spaceComplexity": "O(n²)",
+    "constraints": {
+        "arrayLength": "1 <= n <= 500",
+        "stoneValues": "1 <= stoneValue[i] <= 10⁶"
+    }
+}
